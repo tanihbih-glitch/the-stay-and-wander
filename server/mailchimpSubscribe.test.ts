@@ -53,7 +53,7 @@ describe("Mailchimp subscribe endpoint", () => {
     expect(request?.method).toBe("PUT");
     const body = JSON.parse(String(request?.body));
     expect(body.status_if_new).toBe("pending");
-    expect(body.timestamp_signup).toBe("2026-10-28T12:00:00.000Z");
+    expect(body.timestamp_signup).toBe("2026-10-28T12:00:00Z");
     expect(body.tags).toEqual(["ski-2026-27", "source:blog/ski-in-ski-out-hotels-2026-2027"]);
   });
 
@@ -71,5 +71,41 @@ describe("Mailchimp subscribe endpoint", () => {
     expect(recorded.statusCode).toBe(200);
     expect(recorded.payload).toEqual({ ok: true });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("normalizes browser millisecond timestamps before sending a pending signup", async () => {
+    process.env.MAILCHIMP_API_KEY = "test-key";
+    process.env.MAILCHIMP_SERVER_PREFIX = "us10";
+    process.env.MAILCHIMP_AUDIENCE_ID = "audience-id";
+    let request: RequestInit | undefined;
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+      request = init;
+      return new Response(JSON.stringify({ status: "pending" }), { status: 200 });
+    }));
+    const handler = captureHandler();
+    const recorded = responseRecorder();
+    await handler?.({ ip: "203.0.113.24", socket: { remoteAddress: "203.0.113.24" }, body: {
+      email: "ski3@example.com", consent: true, consentTimestamp: "2026-12-05T18:50:34.154Z", sourcePage: "/blog/ski-in-ski-out-hotels-2026-2027", honeypot: "",
+    } }, recorded.response);
+    expect(recorded.statusCode).toBe(200);
+    expect(JSON.parse(String(request?.body)).timestamp_signup).toBe("2026-12-05T18:50:34Z");
+  });
+
+  it.each([
+    ["Member Exists", "The email address is already subscribed.", "You're already on the list. Check your inbox or spam for the confirmation."],
+    ["Forgotten Email Not Subscribed", "This email address is unsubscribed.", "We can't add this address automatically. Try another address or contact us."],
+    ["Invalid Resource", "The resource submitted could not be validated.", "We could not start the email confirmation. Please try again shortly."],
+  ])("maps Mailchimp error %s without leaking provider details", async (title, detail, message) => {
+    process.env.MAILCHIMP_API_KEY = "test-key";
+    process.env.MAILCHIMP_SERVER_PREFIX = "us10";
+    process.env.MAILCHIMP_AUDIENCE_ID = "audience-id";
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ title, detail }), { status: 400 })));
+    const handler = captureHandler();
+    const recorded = responseRecorder();
+    await handler?.({ ip: `203.0.113.${30 + Math.floor(Math.random() * 20)}`, socket: { remoteAddress: "test" }, body: {
+      email: "mapping@example.com", consent: true, consentTimestamp: "2026-12-05T18:50:34Z", sourcePage: "/blog/ski-in-ski-out-hotels-2026-2027", honeypot: "",
+    } }, recorded.response);
+    expect(recorded.statusCode).toBe(502);
+    expect(recorded.payload).toEqual({ ok: false, message });
   });
 });

@@ -39,6 +39,30 @@ function subscriberHash(email: string) {
   return createHash("md5").update(email.trim().toLowerCase()).digest("hex");
 }
 
+function normalizeSignupTimestamp(value: unknown) {
+  if (typeof value !== "string" || !value.trim()) return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? new Date().toISOString().replace(/\.\d{3}Z$/, "Z") : parsed.toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
+function mailchimpErrorMessage(payload: { title?: unknown; detail?: unknown; errors?: Array<{ field?: unknown; message?: unknown }> }) {
+  const title = typeof payload.title === "string" ? payload.title.toLowerCase() : "";
+  const detail = typeof payload.detail === "string" ? payload.detail.toLowerCase() : "";
+  const fields = (payload.errors ?? []).map(error => `${String(error.field ?? "")} ${String(error.message ?? "")}`.toLowerCase()).join(" ");
+  const combined = `${title} ${detail} ${fields}`;
+
+  if (combined.includes("member exists") || combined.includes("already a member") || combined.includes("already subscribed") || combined.includes("pending")) {
+    return "You're already on the list. Check your inbox or spam for the confirmation.";
+  }
+  if (combined.includes("unsubscribed") || combined.includes("cleaned") || combined.includes("compliance") || combined.includes("forgotten email")) {
+    return "We can't add this address automatically. Try another address or contact us.";
+  }
+  if (combined.includes("email_address") && (combined.includes("valid") || combined.includes("email"))) {
+    return "Please enter a valid email address.";
+  }
+  return "We could not start the email confirmation. Please try again shortly.";
+}
+
 export function registerMailchimpSubscribeRoute(app: Express) {
   app.post("/api/subscribe", async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
@@ -82,9 +106,7 @@ export function registerMailchimpSubscribeRoute(app: Express) {
     }
 
     const email = body.email.trim().toLowerCase();
-    const consentTimestamp = typeof body.consentTimestamp === "string" && body.consentTimestamp
-      ? body.consentTimestamp
-      : new Date().toISOString();
+    const consentTimestamp = normalizeSignupTimestamp(body.consentTimestamp);
     const apiUrl = `https://${serverPrefix}.api.mailchimp.com/3.0/lists/${encodeURIComponent(audienceId)}/members/${subscriberHash(email)}`;
 
     try {
@@ -105,7 +127,9 @@ export function registerMailchimpSubscribeRoute(app: Express) {
       });
 
       if (!response.ok) {
-        res.status(502).json({ ok: false, message: "We could not start the email confirmation. Please try again shortly." });
+        const payload = await response.json().catch(() => ({})) as { title?: unknown; detail?: unknown; errors?: Array<{ field?: unknown; message?: unknown }> };
+        console.warn("[Mailchimp subscribe] API rejected signup", { status: response.status, title: payload.title, detail: payload.detail, fields: payload.errors?.map(error => error.field) });
+        res.status(502).json({ ok: false, message: mailchimpErrorMessage(payload) });
         return;
       }
 
