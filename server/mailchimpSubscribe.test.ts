@@ -28,9 +28,9 @@ describe("Mailchimp subscribe endpoint", () => {
     process.env.MAILCHIMP_API_KEY = "test-key";
     process.env.MAILCHIMP_SERVER_PREFIX = "https://us10.admin.mailchimp.com/";
     process.env.MAILCHIMP_AUDIENCE_ID = "audience-id";
-    let request: RequestInit | undefined;
+    const requests: RequestInit[] = [];
     vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
-      request = init;
+      requests.push(init);
       return new Response(JSON.stringify({ status: "pending" }), { status: 200 });
     }));
 
@@ -50,11 +50,17 @@ describe("Mailchimp subscribe endpoint", () => {
 
     expect(recorded.statusCode).toBe(200);
     expect(recorded.payload).toEqual({ ok: true });
-    expect(request?.method).toBe("PUT");
-    const body = JSON.parse(String(request?.body));
+    expect(requests).toHaveLength(2);
+    expect(requests[0].method).toBe("PUT");
+    const body = JSON.parse(String(requests[0].body));
     expect(body.status_if_new).toBe("pending");
     expect(body.timestamp_signup).toBe("2026-10-28T12:00:00Z");
-    expect(body.tags).toEqual(["ski-2026-27", "source:blog/ski-in-ski-out-hotels-2026-2027"]);
+    expect(body.tags).toBeUndefined();
+    expect(requests[1].method).toBe("POST");
+    expect(JSON.parse(String(requests[1].body)).tags).toEqual([
+      { name: "ski-2026-27", status: "active" },
+      { name: "source:blog/ski-in-ski-out-hotels-2026-2027", status: "active" },
+    ]);
   });
 
   it("silently ignores a filled honeypot without calling Mailchimp", async () => {
@@ -77,9 +83,9 @@ describe("Mailchimp subscribe endpoint", () => {
     process.env.MAILCHIMP_API_KEY = "test-key";
     process.env.MAILCHIMP_SERVER_PREFIX = "us10";
     process.env.MAILCHIMP_AUDIENCE_ID = "audience-id";
-    let request: RequestInit | undefined;
+    const requests: RequestInit[] = [];
     vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
-      request = init;
+      requests.push(init);
       return new Response(JSON.stringify({ status: "pending" }), { status: 200 });
     }));
     const handler = captureHandler();
@@ -88,7 +94,7 @@ describe("Mailchimp subscribe endpoint", () => {
       email: "ski3@example.com", consent: true, consentTimestamp: "2026-12-05T18:50:34.154Z", sourcePage: "/blog/ski-in-ski-out-hotels-2026-2027", honeypot: "",
     } }, recorded.response);
     expect(recorded.statusCode).toBe(200);
-    expect(JSON.parse(String(request?.body)).timestamp_signup).toBe("2026-12-05T18:50:34Z");
+    expect(JSON.parse(String(requests[0]?.body)).timestamp_signup).toBe("2026-12-05T18:50:34Z");
   });
 
   it.each([

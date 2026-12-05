@@ -108,20 +108,21 @@ export function registerMailchimpSubscribeRoute(app: Express) {
     const email = body.email.trim().toLowerCase();
     const consentTimestamp = normalizeSignupTimestamp(body.consentTimestamp);
     const apiUrl = `https://${serverPrefix}.api.mailchimp.com/3.0/lists/${encodeURIComponent(audienceId)}/members/${subscriberHash(email)}`;
+    const authHeaders = {
+      Authorization: `Basic ${Buffer.from(`manus:${apiKey}`).toString("base64")}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    };
+    const tags = [SUBSCRIBER_TAG, `source:${SOURCE_PAGE.slice(1)}`];
 
     try {
       const response = await fetch(apiUrl, {
         method: "PUT",
-        headers: {
-          Authorization: `Basic ${Buffer.from(`manus:${apiKey}`).toString("base64")}`,
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
+        headers: authHeaders,
         body: JSON.stringify({
           email_address: email,
           status_if_new: "pending",
           timestamp_signup: consentTimestamp,
-          tags: [SUBSCRIBER_TAG, `source:${SOURCE_PAGE.slice(1)}`],
         }),
         signal: AbortSignal.timeout(10_000),
       });
@@ -129,6 +130,19 @@ export function registerMailchimpSubscribeRoute(app: Express) {
       if (!response.ok) {
         const payload = await response.json().catch(() => ({})) as { title?: unknown; detail?: unknown; errors?: Array<{ field?: unknown; message?: unknown }> };
         console.warn("[Mailchimp subscribe] API rejected signup", { status: response.status, title: payload.title, detail: payload.detail, fields: payload.errors?.map(error => error.field) });
+        res.status(502).json({ ok: false, message: mailchimpErrorMessage(payload) });
+        return;
+      }
+
+      const tagResponse = await fetch(`${apiUrl}/tags`, {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({ tags: tags.map(name => ({ name, status: "active" })) }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!tagResponse.ok) {
+        const payload = await tagResponse.json().catch(() => ({})) as { title?: unknown; detail?: unknown; errors?: Array<{ field?: unknown; message?: unknown }> };
+        console.warn("[Mailchimp subscribe] API rejected signup tags", { status: tagResponse.status, title: payload.title, detail: payload.detail, fields: payload.errors?.map(error => error.field) });
         res.status(502).json({ ok: false, message: mailchimpErrorMessage(payload) });
         return;
       }
