@@ -18,6 +18,7 @@ import RelatedPriceIndexArticles from "@/components/RelatedPriceIndexArticles";
 import CompareDestinations from "@/components/CompareDestinations";
 import PinterestShare from "@/components/PinterestShare";
 import PinterestImageSaveButton from "@/components/PinterestImageSaveButton";
+import { pageMetadataConfig } from "@shared/seo";
 
 export const articleMetadata = {
   title: "Bali Hotel Prices in 2026: Average Rates by Neighborhood & Budget",
@@ -32,10 +33,7 @@ export const articleMetadata = {
   lastUpdated: "2026-09-19",
 };
 
-export const searchMetadata = {
-  title: "Bali Hotel Prices 2026: $7–$1,200+ Nightly Rates | Updated",
-  description: "Compare Bali hotel prices for 2026: $7–$30 budget, $30–$160 boutique, $90–$400 villas and $180–$1,200+ resorts, plus seasonal planning tools.",
-};
+export const searchMetadata = pageMetadataConfig.baliHotelPriceIndex;
 
 export const hotelRateRows = [
   { region: "Canggu & Seminyak", budget: "$12–$25", boutique: "$65–$140", villa: "$180–$320", resort: "$400–$750", focus: "Beach clubs, surf, modern cafes" },

@@ -20,6 +20,7 @@ import RelatedPriceIndexArticles from "@/components/RelatedPriceIndexArticles";
 import CompareDestinations from "@/components/CompareDestinations";
 import PinterestShare from "@/components/PinterestShare";
 import PinterestImageSaveButton from "@/components/PinterestImageSaveButton";
+import { pageMetadataConfig } from "@shared/seo";
 
 export const articleMetadata = {
   title: "Bangkok Hotel Price Index (2026): Nightly Cost Breakdown & Interactive Tool",
@@ -34,10 +35,7 @@ export const articleMetadata = {
   lastUpdated: "2026-09-19",
 };
 
-export const searchMetadata = {
-  title: "Bangkok Hotel Prices 2026: $8–$850+ Nightly Rates | Updated",
-  description: "Compare Bangkok hotel prices for 2026 by district: $8–$35 budget, $35–$150 mid-range and $120–$850+ luxury, with tax and transfer planning tools.",
-};
+export const searchMetadata = pageMetadataConfig.bangkokHotelPriceIndex;
 
 export const bangkokHotelPriceRows = [
   { district: "Sukhumvit (Asok / Nana)", budget: "$14 – $28", midRange: "$55 – $110", luxury: "$190 – $450", transit: "Excellent (BTS/MRT hub), central dining" },

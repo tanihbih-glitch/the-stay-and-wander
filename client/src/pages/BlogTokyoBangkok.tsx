@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import PopularRoutesWidgetBlogSidebar from '@/components/PopularRoutesWidgetBlogSidebar';
 import { Share2, Facebook, Twitter } from 'lucide-react';
+import { pageMetadataConfig } from '@shared/seo';
 
 const articleMetadata = {
   title: 'Tokyo vs Bangkok: Which Should You Visit First? (2026 Honest Guide)',
@@ -21,6 +22,8 @@ const articleMetadata = {
   readTime: '10 minutes',
   publishDate: '2026-07-15',
 };
+
+export const searchMetadata = pageMetadataConfig.tokyoBangkokGuide;
 
 const getAffiliateLink = (hotelName: string, city: 'tokyo' | 'bangkok'): string => {
   if (city === 'bangkok') {
@@ -78,13 +81,13 @@ export default function BlogTokyoBangkok() {
   return (
     <div className="min-h-screen bg-white">
       <Head
-        title={articleMetadata.title}
-        description={articleMetadata.description}
-        canonical={`https://thestayandwander.com${articleMetadata.url}`}
-        ogTitle={articleMetadata.title}
-        ogDescription={articleMetadata.description}
+        title={searchMetadata.title}
+        description={searchMetadata.description}
+        canonical={`https://thestayandwander.com${searchMetadata.url}`}
+        ogTitle={searchMetadata.title}
+        ogDescription={searchMetadata.description}
         ogImage={articleMetadata.image}
-        ogUrl={`https://thestayandwander.com${articleMetadata.url}`}
+        ogUrl={`https://thestayandwander.com${searchMetadata.url}`}
         keywords={articleMetadata.keywords}
       />
       <Header />
