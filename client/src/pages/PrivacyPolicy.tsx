@@ -120,10 +120,10 @@ export default function PrivacyPolicy() {
 
               <PolicySection title="Mailchimp newsletter sign-ups">
                 <p>
-                  If you choose to subscribe to our newsletter or the ski-stay opening-date alerts, your email address is sent directly to Mailchimp through its subscription form. For the ski alerts, we also send the selected alert tag, consent timestamp and source page so Mailchimp can apply the correct list label and record how the subscription was requested. This website does not store those signup details in its own database.
+                  If you choose to subscribe to our newsletter, ski-stay opening-date alerts, or a destination-specific update on a hotel, airport, food, or city-comparison guide, your email address is sent to Mailchimp through our server-side subscription flow. We send only the selected page tag, approved interest tag, consent timestamp and source page so Mailchimp can apply the correct list labels and record how the subscription was requested. This website does not store those signup details in its own database.
                 </p>
                 <p>
-                  Mailchimp uses double opt-in for the ski alerts: after submitting the form, you must confirm through the email it sends before receiving messages. You can unsubscribe at any time using the unsubscribe link in any marketing email. Mailchimp processes newsletter information under its own privacy policy and may use cookies or similar technologies in its services.
+                  Mailchimp uses double opt-in for these updates: after submitting a form, you must confirm through the email it sends before receiving messages. You can unsubscribe at any time using the unsubscribe link in any marketing email. Mailchimp processes newsletter information under its own privacy policy and may use cookies or similar technologies in its services.
                 </p>
               </PolicySection>
 

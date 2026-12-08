@@ -63,6 +63,43 @@ describe("Mailchimp subscribe endpoint", () => {
     ]);
   });
 
+  it("maps an approved hotel guide to its page and interest tags server-side", async () => {
+    process.env.MAILCHIMP_API_KEY = "test-key";
+    process.env.MAILCHIMP_SERVER_PREFIX = "us10";
+    process.env.MAILCHIMP_AUDIENCE_ID = "audience-id";
+    const requests: RequestInit[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+      requests.push(init);
+      return new Response(JSON.stringify({ status: "pending" }), { status: 200 });
+    }));
+    const handler = captureHandler();
+    const recorded = responseRecorder();
+    await handler?.({ ip: "203.0.113.90", socket: { remoteAddress: "203.0.113.90" }, body: {
+      email: "bali@example.com", consent: true, consentTimestamp: "2026-12-05T18:50:34Z", sourcePage: "/blog/bali-hotel-price-index-2026", honeypot: "",
+    } }, recorded.response);
+    expect(recorded.statusCode).toBe(200);
+    expect(JSON.parse(String(requests[1]?.body)).tags).toEqual([
+      { name: "bali-hotel-price-index-2026", status: "active" },
+      { name: "bali", status: "active" },
+      { name: "source:blog/bali-hotel-price-index-2026", status: "active" },
+    ]);
+  });
+
+  it("rejects an unknown source page before calling Mailchimp", async () => {
+    process.env.MAILCHIMP_API_KEY = "test-key";
+    process.env.MAILCHIMP_SERVER_PREFIX = "us10";
+    process.env.MAILCHIMP_AUDIENCE_ID = "audience-id";
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const handler = captureHandler();
+    const recorded = responseRecorder();
+    await handler?.({ ip: "203.0.113.91", socket: { remoteAddress: "203.0.113.91" }, body: {
+      email: "unknown@example.com", consent: true, sourcePage: "/blog/not-approved", honeypot: "",
+    } }, recorded.response);
+    expect(recorded.statusCode).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("silently ignores a filled honeypot without calling Mailchimp", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);

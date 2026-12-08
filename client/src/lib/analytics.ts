@@ -92,6 +92,7 @@ export function installAnalyticsDelegation() {
         property_name: propertyName,
         partner: cta.getAttribute("data-affiliate-partner") || undefined,
         cta_type: "check_availability",
+        cta_location: cta.getAttribute("data-cta-location") || undefined,
       });
       if (propertyName) trackMetaPixelEvent("CheckAvailability", { content_name: propertyName });
     }

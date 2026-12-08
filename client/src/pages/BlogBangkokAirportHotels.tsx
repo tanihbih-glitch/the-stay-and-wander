@@ -1,4 +1,6 @@
 import BangkokActivitiesWidget from "@/components/BangkokActivitiesWidget";
+import CheckLiveRates from "@/components/CheckLiveRates";
+import GuideMailchimpSignup from "@/components/GuideMailchimpSignup";
 import BlogArticleSchema, { BreadcrumbSchema } from "@/components/BlogArticleSchema";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -169,6 +171,7 @@ export default function BlogBangkokAirportHotels() {
 
           <p className="text-lg leading-relaxed text-gray-700">If you&apos;ve got a long layover or an early flight out of Suvarnabhumi (BKK), the right hotel choice comes down to one thing: how much travel time you can afford to lose. Here&apos;s how to choose a base without treating airport proximity as a promise of a particular transfer time.</p>
 
+          <CheckLiveRates href={TRIP_COM_HOTEL_WIDGET_URL} partner="tripcom" pageSlug="bangkok-airport-hotels-2026" ctaLocation="intro" title="Check live airport-area rates" mobileBar />
           <section id="layover-decision" className="mt-12 scroll-mt-28">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0077B6]">Start with the connection</p>
             <h2 className="mt-3 font-playfair text-3xl font-bold text-gray-900">Which option fits your layover?</h2>
@@ -239,6 +242,7 @@ export default function BlogBangkokAirportHotels() {
             <div className="mt-6"><BangkokActivitiesWidget /></div>
           </section>
 
+          <div className="mt-12"><GuideMailchimpSignup sourcePage="/blog/bangkok-airport-hotels-2026" interestTag="bangkok" heading="Get Bangkok airport stay updates" /></div>
           <section id="airport-faq" className="mt-12 scroll-mt-28">
             <h2 className="font-playfair text-3xl font-bold text-gray-900">Bangkok airport hotel FAQs</h2>
             <div className="mt-6 space-y-4">{bangkokAirportFaqs.map((faq) => <details key={faq.question} className="rounded-xl border border-gray-200 bg-white p-5"><summary className="cursor-pointer font-semibold text-gray-900">{faq.question}</summary><p className="mt-3 leading-relaxed text-gray-700">{faq.answer}</p></details>)}</div>

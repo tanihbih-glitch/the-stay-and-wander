@@ -104,6 +104,7 @@ const config: CityComparisonConfig = {
   ],
   faqs: bangkokVsHoChiMinhFaqs,
   updated: articleMetadata.lastUpdated,
+  bookingCta: { href: "https://booking.stay22.com/thestayandwander/bEUkQtNQBH", partner: "stay22", pageSlug: "bangkok-vs-ho-chi-minh-city-2026", interestTag: "hcmc", title: "Check live Bangkok and HCMC hotel rates" },
 };
 
 export default function BlogBangkokVsHoChiMinh() {

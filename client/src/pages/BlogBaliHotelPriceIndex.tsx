@@ -1,4 +1,6 @@
 import { ArrowLeft, ArrowRight, BedDouble, CalendarDays, MapPin, Percent, Users } from "lucide-react";
+import CheckLiveRates from "@/components/CheckLiveRates";
+import GuideMailchimpSignup from "@/components/GuideMailchimpSignup";
 import Head from "@/components/Head";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -108,6 +110,8 @@ export default function BlogBaliHotelPriceIndex() {
           <p className="mt-5 text-lg leading-relaxed text-slate-700">Realistic Bali accommodation budgeting means looking beyond the headline rate. Region, season, room configuration, villa occupancy, and taxes can materially change what a stay costs by the time you check out.</p>
         </section>
 
+        <CheckLiveRates href={BALI_HOTEL_PRICE_INDEX_AFFILIATE_LINKS.hotels} partner="stay22" pageSlug="bali-hotel-price-index-2026" ctaLocation="intro" title="Check live Bali hotel rates" mobileBar />
+
         <section className="mt-14" aria-labelledby="summary-title">
           <div className="max-w-3xl"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0077B6]">2026 benchmark matrix</p><h2 id="summary-title" className="mt-3 font-playfair text-3xl font-bold text-[#0D1B2A] md:text-4xl">Bali accommodation cost summary</h2><p className="mt-4 text-lg leading-relaxed text-slate-700">Nightly benchmarks across five regions and four accommodation tiers.</p></div>
           <div className="table-responsive mt-7 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -151,6 +155,8 @@ export default function BlogBaliHotelPriceIndex() {
         </section>
 
         <section id="bali-price-faq" className="scroll-mt-28"><ArticleFAQ faqs={baliHotelPriceIndexFaqs} title="Bali Hotel Price Questions, Answered" /></section>
+
+        <div className="mt-12"><GuideMailchimpSignup sourcePage="/blog/bali-hotel-price-index-2026" interestTag="bali" heading="Get Bali hotel price updates" /></div>
 
         <section className="mt-16 rounded-3xl bg-[#0D1B2A] px-6 py-10 text-white md:px-10" aria-labelledby="booking-title"><div className="max-w-3xl"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#F4A261]">Compare your stay</p><h2 id="booking-title" className="mt-3 font-playfair text-3xl font-bold md:text-4xl">Ready to compare Bali accommodation rates?</h2><p className="mt-4 leading-relaxed text-slate-200">Use the matrix to shortlist a region, then check current tax-inclusive options for your travel dates.</p><a href={BALI_HOTEL_PRICE_INDEX_AFFILIATE_LINKS.hotels} target="_blank" rel="sponsored nofollow" className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#F4A261] px-7 py-3.5 font-semibold text-[#0D1B2A] transition-colors hover:bg-[#f7b879]">Compare Bali Accommodation Rates on Stay22<ArrowRight className="h-4 w-4" aria-hidden="true" /></a></div></section>
           </div>

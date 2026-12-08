@@ -3,6 +3,17 @@ import type { Express, Request, Response } from "express";
 
 const SOURCE_PAGE = "/blog/ski-in-ski-out-hotels-2026-2027";
 const SUBSCRIBER_TAG = "ski-2026-27";
+const APPROVED_SIGNUPS = {
+  "/blog/ski-in-ski-out-hotels-2026-2027": { pageTag: "ski-2026-27", interestTag: "" },
+  "/blog/bali-hotel-price-index-2026": { pageTag: "bali-hotel-price-index-2026", interestTag: "bali" },
+  "/blog/bangkok-hotel-price-index-2026": { pageTag: "bangkok-hotel-price-index-2026", interestTag: "bangkok" },
+  "/blog/bangkok-airport-hotels-2026": { pageTag: "bangkok-airport-hotels-2026", interestTag: "bangkok" },
+  "/blog/tokyo-vs-bangkok-2026": { pageTag: "tokyo-vs-bangkok-2026", interestTag: "tokyo-bangkok" },
+  "/blog/seoul-food-price-index-2026": { pageTag: "seoul-food-price-index-2026", interestTag: "seoul" },
+  "/blog/ho-chi-minh-city-hotel-price-index-2026": { pageTag: "ho-chi-minh-city-hotel-price-index-2026", interestTag: "hcmc" },
+  "/blog/bangkok-vs-ho-chi-minh-city-2026": { pageTag: "bangkok-vs-ho-chi-minh-city-2026", interestTag: "hcmc" },
+} as const;
+type SignupSourcePage = keyof typeof APPROVED_SIGNUPS;
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
 
@@ -91,7 +102,7 @@ export function registerMailchimpSubscribeRoute(app: Express) {
     if (
       !isValidEmail(body?.email) ||
       body?.consent !== true ||
-      body?.sourcePage !== SOURCE_PAGE
+      typeof body?.sourcePage !== "string" || !(body.sourcePage in APPROVED_SIGNUPS)
     ) {
       res.status(400).json({ ok: false, message: "Please enter a valid email address and confirm consent." });
       return;
@@ -106,6 +117,7 @@ export function registerMailchimpSubscribeRoute(app: Express) {
     }
 
     const email = body.email.trim().toLowerCase();
+    const signup = APPROVED_SIGNUPS[body.sourcePage as SignupSourcePage];
     const consentTimestamp = normalizeSignupTimestamp(body.consentTimestamp);
     const apiUrl = `https://${serverPrefix}.api.mailchimp.com/3.0/lists/${encodeURIComponent(audienceId)}/members/${subscriberHash(email)}`;
     const authHeaders = {
@@ -113,7 +125,7 @@ export function registerMailchimpSubscribeRoute(app: Express) {
       "Content-Type": "application/json",
       Accept: "application/json",
     };
-    const tags = [SUBSCRIBER_TAG, `source:${SOURCE_PAGE.slice(1)}`];
+    const tags = Array.from(new Set([signup.pageTag, signup.interestTag, `source:${body.sourcePage.slice(1)}`].filter(Boolean)));
 
     try {
       const response = await fetch(apiUrl, {
@@ -157,5 +169,6 @@ export function registerMailchimpSubscribeRoute(app: Express) {
 export const mailchimpSubscribeConstants = {
   sourcePage: SOURCE_PAGE,
   subscriberTag: SUBSCRIBER_TAG,
+  approvedSources: Object.keys(APPROVED_SIGNUPS),
   maxRequestsPerWindow: MAX_REQUESTS_PER_WINDOW,
 };

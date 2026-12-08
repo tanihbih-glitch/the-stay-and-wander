@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import CheckLiveRates from "@/components/CheckLiveRates";
+import GuideMailchimpSignup from "@/components/GuideMailchimpSignup";
 import Head from '@/components/Head';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -159,6 +161,7 @@ export default function BlogTokyoBangkok() {
             </div>
           </section>
 
+          <div className="mb-12"><CheckLiveRates href="https://booking.stay22.com/thestayandwander/r-lvU3PLVF" partner="stay22" pageSlug="tokyo-vs-bangkok-2026" ctaLocation="intro" title="Check live hotel rates for Tokyo and Bangkok" mobileBar /></div>
           {/* Comparison Table */}
           <section className="mb-12">
             <h2 className="font-playfair text-3xl font-bold text-gray-900 mb-6">At a Glance — Tokyo vs Bangkok</h2>
@@ -452,6 +455,7 @@ export default function BlogTokyoBangkok() {
             <div data-gyg-widget="auto" data-gyg-partner-id="YOPATWV"></div>
           </section>
 
+          <div className="mb-12"><GuideMailchimpSignup sourcePage="/blog/tokyo-vs-bangkok-2026" interestTag="tokyo-bangkok" heading="Get Tokyo–Bangkok comparison updates" /></div>
           {/* Final CTA Section */}
           <section className="mb-12 p-8 bg-blue-50 rounded-lg">
             <h3 className="font-playfair text-2xl font-bold text-gray-900 mb-4">
