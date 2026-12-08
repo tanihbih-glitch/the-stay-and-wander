@@ -525,9 +525,9 @@ export const pageMetadataConfig: Record<string, PageMetadata> = {
   },
 
   uaeExtendedStayHotels: {
-    title: "Compare Extended-Stay Hotels in Dubai & Abu Dhabi (2026)",
+    title: "Long-Stay Hotels Dubai & Abu Dhabi 2026–2027: Compared",
     schemaTitle: "UAE Extended-Stay Hotels: Find Your Best Fit for 2026",
-    description: "Compare extended-stay hotels in Dubai and Abu Dhabi for 2026: kitchens, laundry, workspace, group capacity and loyalty perks, matched to your trip type.",
+    description: "Compare long-stay and extended-stay hotels in Dubai and Abu Dhabi for 2026–2027: kitchens, laundry, workspace, group space and loyalty, by traveler type.",
     image: `${SITE_URL}/manus-storage/dubai-middle-east-destination_1431ce58.png`,
     url: "/blog/uae-extended-stay-hotels-2026",
     type: "article",
