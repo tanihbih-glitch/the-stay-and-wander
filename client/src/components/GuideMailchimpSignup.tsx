@@ -11,16 +11,34 @@ type GuideMailchimpSignupProps = {
   compact?: boolean;
 };
 
+export function validateEmail(value: string) {
+  const email = value.trim();
+  if (!email) return "Enter your email address.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return "Enter a valid email address, such as you@example.com.";
+  return "";
+}
+
 export default function GuideMailchimpSignup({ sourcePage, interestTag, heading, compact = false }: GuideMailchimpSignupProps) {
   const [state, setState] = useState<SignupState>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [email, setEmail] = useState("");
+  const [emailTouched, setEmailTouched] = useState(false);
   const responseTarget = `mailchimp-response-${sourcePage.replace(/[^a-z0-9]+/gi, "-")}-${compact ? "compact" : "full"}`;
   const pageTag = sourcePage.replace(/^\//, "").replace(/\//g, "-");
+  const emailError = emailTouched ? validateEmail(email) : "";
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const formData = new FormData(form);
+    const emailValue = String(formData.get("EMAIL") || "").trim();
+    const validationMessage = validateEmail(emailValue);
+    setEmailTouched(true);
+    if (validationMessage) {
+      setErrorMessage(validationMessage);
+      setState("error");
+      return;
+    }
     setState("submitting");
     setErrorMessage("");
     try {
@@ -28,7 +46,7 @@ export default function GuideMailchimpSignup({ sourcePage, interestTag, heading,
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          email: String(formData.get("EMAIL") || "").trim(),
+          email: emailValue,
           consent: formData.get("CONSENT") === "on",
           consentTimestamp: new Date().toISOString(),
           sourcePage,
@@ -39,6 +57,8 @@ export default function GuideMailchimpSignup({ sourcePage, interestTag, heading,
       if (!response.ok || !result.ok) throw new Error(result.message || "We could not start the email confirmation. Please try again shortly.");
       setState("success");
       form.reset();
+      setEmail("");
+      setEmailTouched(false);
       trackAnalyticsEvent("email_signup", { signup_name: pageTag, interest_tag: interestTag });
     } catch (error) {
       setState("error");
@@ -53,7 +73,8 @@ export default function GuideMailchimpSignup({ sourcePage, interestTag, heading,
       {state === "success" && <p className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800" role="status">Check your inbox to confirm.</p>}
       {state === "error" && <p className="mt-5 rounded-xl bg-rose-50 p-4 text-sm font-semibold text-rose-800" role="alert">{errorMessage}</p>}
       <form method="post" target={responseTarget} onSubmit={handleSubmit} className="mt-5 space-y-4" data-email-signup-form={pageTag}>
-        <label className="block text-sm font-semibold text-[#0D1B2A]">Email address<input name="EMAIL" type="email" autoComplete="email" required disabled={state === "submitting"} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 font-normal outline-none focus:border-[#0077B6] focus:ring-2 focus:ring-[#0077B6]/20 disabled:opacity-60" /></label>
+        <label className="block text-sm font-semibold text-[#0D1B2A]" htmlFor={`${pageTag}-email-${compact ? "compact" : "full"}`}>Email address<input id={`${pageTag}-email-${compact ? "compact" : "full"}`} name="EMAIL" type="email" value={email} onChange={(event) => { const nextEmail = event.target.value; const nextError = emailTouched ? validateEmail(nextEmail) : ""; setEmail(nextEmail); setErrorMessage(nextError); setState(nextError ? "error" : "idle"); }} onBlur={() => setEmailTouched(true)} autoComplete="email" required aria-invalid={Boolean(emailError)} aria-describedby={emailError ? `${pageTag}-email-error-${compact ? "compact" : "full"}` : undefined} disabled={state === "submitting"} className={`mt-2 w-full rounded-xl border bg-white px-3 py-3 font-normal outline-none focus:ring-2 disabled:opacity-60 ${emailError ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20" : "border-slate-300 focus:border-[#0077B6] focus:ring-2 focus:ring-[#0077B6]/20"}`} /></label>
+        {emailError && <p id={`${pageTag}-email-error-${compact ? "compact" : "full"}`} className="-mt-2 text-sm font-medium text-rose-700" role="alert">{emailError}</p>}
         <label className="flex items-start gap-3 text-sm leading-relaxed text-slate-700"><input name="CONSENT" type="checkbox" required disabled={state === "submitting"} className="mt-1 h-4 w-4 shrink-0 accent-[#0077B6]" /><span>I agree to receive these updates. See the <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0077B6] underline">Privacy Policy</a>.</span></label>
         <input type="hidden" name="SOURCE_PAGE" value={sourcePage} />
         <div aria-hidden="true" className="absolute left-[-5000px] h-px w-px overflow-hidden"><input type="text" name="company" tabIndex={-1} autoComplete="off" /></div>
