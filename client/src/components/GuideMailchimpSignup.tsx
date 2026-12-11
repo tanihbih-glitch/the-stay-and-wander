@@ -80,7 +80,7 @@ export default function GuideMailchimpSignup({ sourcePage, interestTag, heading,
         <div aria-hidden="true" className="absolute left-[-5000px] h-px w-px overflow-hidden"><input type="text" name="company" tabIndex={-1} autoComplete="off" /></div>
         <button type="submit" disabled={state === "submitting"} className="inline-flex items-center justify-center rounded-full bg-[#F4A261] px-5 py-3 text-sm font-bold text-[#0D1B2A] transition hover:-translate-y-0.5 hover:bg-[#f7b47c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] disabled:cursor-wait disabled:opacity-60">{state === "submitting" ? "Sending…" : state === "success" ? "Sign up another email" : "Get the updates"}</button>
       </form>
-      <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-slate-500"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" aria-hidden="true" /> Your email, consent timestamp, source page, and selected interest are sent to Mailchimp for double opt-in; this site does not store them in its own database.</p>
+      <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-slate-500"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" aria-hidden="true" /> Your email, consent timestamp, source page, and selected interest are handled by our configured provider—Hostinger Reach for the migration, with Mailchimp as the fallback—for double opt-in; this site does not store them in its own database.</p>
       <iframe title="Mailchimp signup response" name={responseTarget} className="hidden" />
     </section>
   );

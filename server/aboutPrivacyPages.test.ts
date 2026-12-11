@@ -27,7 +27,8 @@ describe("About and Privacy public pages", () => {
     expect(privacyPolicyMetadata.url).toBe("/privacy-policy");
     expect(source).toContain("Cookies and similar technologies");
     expect(source).toContain("Google Analytics");
-    expect(source).toContain("Mailchimp newsletter sign-ups");
+    expect(source).toContain("Newsletter sign-ups");
+    expect(source).toContain("Hostinger Reach");
     expect(source).toContain("Affiliate disclosure and external links");
     expect(source).toContain("thestayandwander@thestayandwander.com");
   });

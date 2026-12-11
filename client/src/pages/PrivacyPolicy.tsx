@@ -11,7 +11,7 @@ export const privacyPolicyMetadata = {
   url: "/privacy-policy",
   image: "https://thestayandwander.com/og-image.png",
   keywords:
-    "The Stay & Wander privacy policy, travel blog cookies, Google Analytics, Mailchimp, affiliate disclosure",
+    "The Stay & Wander privacy policy, travel blog cookies, Google Analytics, Hostinger Reach, affiliate disclosure",
 };
 
 interface PolicySectionProps {
@@ -118,12 +118,12 @@ export default function PrivacyPolicy() {
                 </p>
               </PolicySection>
 
-              <PolicySection title="Mailchimp newsletter sign-ups">
+              <PolicySection title="Newsletter sign-ups">
                 <p>
-                  If you choose to subscribe to our newsletter, ski-stay opening-date alerts, or a destination-specific update on a hotel, airport, food, or city-comparison guide, your email address is sent to Mailchimp through our server-side subscription flow. We send only the selected page tag, approved interest tag, consent timestamp and source page so Mailchimp can apply the correct list labels and record how the subscription was requested. This website does not store those signup details in its own database.
+                  If you choose to subscribe to our newsletter, ski-stay opening-date alerts, or a destination-specific update on a hotel, airport, food, or city-comparison guide, your email address is sent through our server-side subscription flow to the configured email provider. Hostinger Reach is the migration provider; Mailchimp remains the fallback until the provider switch is changed. We send the selected page tag, approved interest tag, consent timestamp, consent text version and source page so the provider can apply list labels and record how the subscription was requested. This website does not store those signup details in its own database.
                 </p>
                 <p>
-                  Mailchimp uses double opt-in for these updates: after submitting a form, you must confirm through the email it sends before receiving messages. You can unsubscribe at any time using the unsubscribe link in any marketing email. Mailchimp processes newsletter information under its own privacy policy and may use cookies or similar technologies in its services.
+                  Hostinger Reach uses double opt-in for these updates when enabled in the Reach workspace: after submitting a form, you must confirm through the email it sends before receiving messages or entering a welcome automation. Mailchimp provides the same pending-confirmation behavior when the fallback is active. You can unsubscribe at any time using the unsubscribe link in any marketing email. The configured provider processes newsletter information under its own privacy policy and may use cookies or similar technologies in its services.
                 </p>
               </PolicySection>
 
