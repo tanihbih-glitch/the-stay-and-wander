@@ -92,7 +92,7 @@ export default function SkiAlertsSignup({ compact = false }: SkiAlertsSignupProp
           {state === "submitting" ? "Sending…" : state === "success" ? "Sign up another email" : "Get the alerts"}
         </button>
       </form>
-      <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-slate-500"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" aria-hidden="true" /> Your email is handled by our configured provider—Hostinger Reach for the migration, with Mailchimp as the fallback—for double opt-in confirmation and is not stored in this website's database.</p>
+      <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-slate-500"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" aria-hidden="true" /> Your email is handled by Mailchimp in production while Hostinger Reach is tested for the migration, for double opt-in confirmation, and is not stored in this website's database.</p>
       <iframe title="Mailchimp signup response" name={responseTarget} className="hidden" />
     </section>
   );

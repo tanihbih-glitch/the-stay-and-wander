@@ -5,6 +5,7 @@ import { BALI_HOTEL_PRICE_INDEX_AFFILIATE_LINKS, BALI_SEASONAL_STAY22_DATE_PRESE
 import { BALI_SEASONAL_BENCHMARKS, calculateBaliGroupCosts } from "../client/src/components/BaliGroupCostCalculator";
 import { getLegacyRedirectTarget } from "./legacyRedirects";
 import { sitemapRoutes } from "../shared/publicRoutes";
+import { searchMetadata as baliSearchMetadata } from "../client/src/pages/BlogBaliHotelPriceIndex";
 
 const articleSource = fs.readFileSync(
   path.resolve(process.cwd(), "client/src/pages/BlogBaliHotelPriceIndex.tsx"),
@@ -43,7 +44,8 @@ describe("Bali Hotel Price Index", () => {
     expect(articleSource).toContain('import ArticleFAQ from "@/components/ArticleFAQ"');
     expect(articleSource).toContain('import { baliHotelPriceIndexFaqs } from "@shared/articleFaqs"');
     expect(articleSource).toContain('<ArticleFAQ faqs={baliHotelPriceIndexFaqs} title="Bali Hotel Price Questions, Answered" />');
-    expect(articleSource).toContain("Bali Hotel Prices 2026: $7–$1,200+ Nightly Rates | Updated");
+    expect(baliSearchMetadata.title).toBe("Bali Hotel Prices 2026: $7–$1,200+ Nightly Rates | Updated");
+    expect(baliSearchMetadata.description).toBe("Compare Bali hotel prices for 2026: $7–$30 budget, $30–$160 boutique, $90–$400 villas and $180–$1,200+ resorts, plus seasonal planning tools.");
   });
 
   it("renders the shared crawler-visible Recently Updated signal for the current price-index revision", () => {

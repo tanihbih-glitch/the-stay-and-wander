@@ -184,6 +184,10 @@ describe("Mailchimp subscribe endpoint", () => {
 
     expect(recorded.statusCode).toBe(200);
     expect(recorded.payload).toEqual({ ok: true });
+    expect(requests.every(({ url }) => {
+      const parsed = new URL(url);
+      return parsed.origin === "https://developers.hostinger.com" && /^\/api\/reach\/v1\/profiles\/profile-uuid\/(tags|contacts|contacts\/fields)$/.test(parsed.pathname);
+    })).toBe(true);
     expect(requests.some(request => request.url.includes("developers.hostinger.com/api/reach/v1/profiles/profile-uuid/tags"))).toBe(true);
     const contactRequest = requests.find(request => request.url.endsWith("/profiles/profile-uuid/contacts") && request.init.method === "POST");
     expect(contactRequest).toBeDefined();

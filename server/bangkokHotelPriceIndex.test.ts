@@ -6,6 +6,7 @@ import { sitemapRoutes } from "../shared/publicRoutes";
 import { calculateBangkokHotelSurcharge } from "../client/src/components/BangkokHotelTaxCalculator";
 import { buildBangkokStay22SearchUrl } from "../client/src/components/BangkokLiveHotelSearch";
 import { getRoundtripTransferAllowance } from "../client/src/components/BangkokTransferBenchmarkData";
+import { searchMetadata as bangkokSearchMetadata } from "../client/src/pages/BlogBangkokHotelPriceIndex";
 
 const articleSource = fs.readFileSync(path.resolve(process.cwd(), "client/src/pages/BlogBangkokHotelPriceIndex.tsx"), "utf8");
 const mapSource = fs.readFileSync(path.resolve(process.cwd(), "client/src/components/BangkokDistrictHotelMap.tsx"), "utf8");
@@ -46,7 +47,8 @@ describe("Bangkok Hotel Price Index", () => {
     expect(articleSource).toContain('import ArticleFAQ from "@/components/ArticleFAQ"');
     expect(articleSource).toContain('import { bangkokHotelPriceIndexFaqs } from "@shared/articleFaqs"');
     expect(articleSource).toContain('<ArticleFAQ faqs={bangkokHotelPriceIndexFaqs} title="Bangkok Hotel Price Questions, Answered" />');
-    expect(articleSource).toContain("Bangkok Hotel Prices 2026: $8–$850+ Nightly Rates | Updated");
+    expect(bangkokSearchMetadata.title).toBe("Bangkok Hotel Prices 2026: $8–$850+ Nightly Rates | Updated");
+    expect(bangkokSearchMetadata.description).toBe("Compare Bangkok hotel prices for 2026 by district: $8–$35 budget, $35–$150 mid-range and $120–$850+ luxury, with tax and transfer planning tools.");
   });
 
   it("renders the shared crawler-visible Recently Updated signal for the current price-index revision", () => {

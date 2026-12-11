@@ -19,6 +19,7 @@ type SignupConfig = (typeof APPROVED_SIGNUPS)[SignupSourcePage];
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
 const REACH_API_BASE = "https://developers.hostinger.com/api/reach/v1";
+const REACH_ALLOWED_PATHS = new Set(["/tags", "/contacts/fields", "/contacts"]);
 const REACH_FIELD_DEFINITIONS = [
   "Signup source",
   "Consent timestamp",
@@ -144,6 +145,7 @@ async function readPayload(response: globalThis.Response): Promise<ProviderPaylo
 
 async function reachRequest(path: string, init: RequestInit = {}) {
   const { token, profileUuid } = reachConfig();
+  if (!REACH_ALLOWED_PATHS.has(path)) throw new ProviderFailure(500, { error: "Reach endpoint is not allowed" });
   const response = await fetch(`${REACH_API_BASE}/profiles/${encodeURIComponent(profileUuid)}${path}`, {
     ...init,
     headers: {
@@ -309,4 +311,5 @@ export const mailchimpSubscribeConstants = {
   maxRequestsPerWindow: MAX_REQUESTS_PER_WINDOW,
   reachFieldDefinitions: REACH_FIELD_DEFINITIONS,
   reachRequestedTags: REACH_REQUESTED_TAGS,
+  reachAllowedPaths: Array.from(REACH_ALLOWED_PATHS),
 };
